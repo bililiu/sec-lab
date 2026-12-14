@@ -1,0 +1,40 @@
+name: Security Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  SEMGREP_SEND_METRICS: "off"
+
+jobs:
+  bandit:
+    name: bandit - Python 安全扫描
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 安装 bandit
+        run: pip install bandit==1.7.9
+      - name: 扫描全仓代码
+        run: bandit -r . -ll -f txt
+
+  semgrep:
+    name: semgrep - 规则扫描
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 安装 semgrep
+        run: pip install semgrep
+      - name: 扫描全仓代码
+        run: semgrep scan --config=p/python --config=p/security-audit --error
